@@ -29,16 +29,19 @@ You are an automated security incident classification system. Analyze the provid
 
 
 async def generate_classification(title: str,description: str):
-    response = await LLM.responses.parse(
-        model='gpt-6-luna',
-        input=[
-            {'role':'system','content':SYSTEM_PROMPT},
-            {'role':'user','content':f'''
-            The provided report title: {title}
+    try:
+        response = await LLM.responses.parse(
+            model='gpt-6-luna',
+            input=[
+                {'role':'system','content':SYSTEM_PROMPT},
+                {'role':'user','content':f'''
+                The provided report title: {title}
 
-            The provided report description: {description}
-            '''}
-        ],
-        text_format = Response_validation
-    )
-    return response.output_parsed
+                The provided report description: {description}
+                '''}
+            ],
+            text_format = Response_validation
+        )
+    except:
+        return {'status':'failed','message':'LLM failed to generate a response'}
+    return {'status':'sucess','classification':response.output_parsed.classification,'reason':response.output_parsed.reason}

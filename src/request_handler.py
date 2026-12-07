@@ -5,7 +5,9 @@ from fastapi import Request, Response
 from dotenv import load_dotenv
 from os import getenv
 
-load_dotenv('../.env')
+ENV_PATH = '../.env'
+
+load_dotenv(ENV_PATH)
 
 PASSWORD = api = getenv('PASSWORD')
 
@@ -29,11 +31,19 @@ async def request_handler(req: Request,res: Response):
                 print(data)
                 if data.password == PASSWORD:
                     gen = await generate_classification(data.title,data.description)
-                    print(gen)
-                    print(gen.classification)
-                    print(gen.reason)
-                    return {'status':'success','classification': gen.classification, 'description': gen.reason}
+                    status = gen['status']
+                    if status == 'sucess':
+                        classificatin = gen['classification']
+                        reason = gen['reason']
+                        print(status)
+                        print(classificatin)
+                        print(reason)
+                        return {'status':'success','classification':classificatin, 'description': reason}
+                    else:
+                        res.status_code = 502
+                        return gen
                 else:
+                    res.status_code = 403
                     return {'status':'failed','message':'U WILL NEVER KNOW'}
             except ValidationError as e:
                 res.status_code = 403
